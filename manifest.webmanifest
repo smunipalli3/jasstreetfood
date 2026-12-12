@@ -1,0 +1,10 @@
+{
+  "name": "Jas's Street Food",
+  "short_name": "Jas's Food",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fffaf0",
+  "theme_color": "#183b32",
+  "description": "Order authentic Indian street food from Jas's Street Food.",
+  "icons": []
+}
