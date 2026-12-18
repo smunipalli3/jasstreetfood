@@ -419,7 +419,7 @@
 
     let msg = `Hi Jas! I'd like to place an order:\n\n${lines}\n\nItems Subtotal: £${totalPrice.toFixed(2)}\nOrder Type: ${orderMode}`;
     if (orderMode === "Local Delivery") {
-      msg += ` (+ £1–£2 delivery fee depending on location & traffic)`;
+      msg += ` (+ £1–£2 delivery fee depends on location & traffic)`;
       msg += `\nDelivery Address (House No. & Postcode): ${addr || "Please confirm"}`;
     }
     if (name) msg += `\nName: ${name}`;
