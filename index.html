@@ -264,7 +264,7 @@
       <span>Freshly made every order</span>
     </div>
   </footer>
-<!-- JAS'S STREET FOOD ANIMATIONS, CHECKOUT MODAL & WHATSAPP CART -->
+<!-- JAS'S STREET FOOD FINAL CHECKOUT & ANIMATIONS -->
 <style>
   html { scroll-behavior: smooth; }
   .site-header { position: sticky; top: 0; z-index: 50; background: rgba(253, 248, 238, 0.92); backdrop-filter: blur(10px); transition: box-shadow 0.3s ease; }
@@ -299,7 +299,10 @@
   .mode-btn { padding: 0.55rem; border-radius: 10px; border: 1px solid #1e5631; background: #fff; color: #1e5631; font-weight: 700; cursor: pointer; }
   .mode-btn.active { background: #1e5631; color: #fff; }
   .delivery-note { background: rgba(30, 86, 49, 0.08); border-left: 3px solid #1e5631; padding: 0.55rem 0.75rem; border-radius: 8px; font-size: 0.88rem; margin-bottom: 0.75rem; color: #1f241d; }
-  .checkout-input { width: 100%; padding: 0.65rem 0.8rem; border-radius: 10px; border: 1px solid #cbbda2; background: #fff; font-family: inherit; font-size: 0.95rem; margin-bottom: 0.75rem; box-sizing: border-box; }
+  .checkout-input { width: 100%; padding: 0.65rem 0.8rem; border-radius: 10px; border: 1px solid #cbbda2; background: #fff; font-family: inherit; font-size: 0.95rem; margin-bottom: 0.7rem; box-sizing: border-box; }
+  .spice-pills { display: flex; gap: 0.4rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+  .spice-btn { padding: 0.35rem 0.75rem; border-radius: 999px; border: 1px solid #cbbda2; background: #fff; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+  .spice-btn.active { background: #1e5631; color: #fff; border-color: #1e5631; }
   .checkout-total-row { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 800; margin: 0.65rem 0 1rem; color: #1e5631; }
   .checkout-confirm { width: 100%; background: #1e5631; color: #fff; border: 0; padding: 0.85rem; border-radius: 999px; font-size: 1rem; font-weight: 700; cursor: pointer; }
   .reveal-hidden { opacity: 0; transform: translateY(22px); }
@@ -325,11 +328,17 @@
       <button type="button" class="mode-btn" data-mode="Local Delivery">Local Delivery</button>
     </div>
     <div id="deliveryNote" class="delivery-note" style="display:none;">
-      <strong>Delivery Fee:</strong> £2
+      <strong>Delivery Fee:</strong> £1–£2 (depends on traffic and location)
     </div>
-    <input id="orderName" class="checkout-input" type="text" placeholder="Your name">
     <input id="orderAddress" class="checkout-input" type="text" style="display:none;" placeholder="House number, street & postcode">
-    <input id="orderNotes" class="checkout-input" type="text" placeholder="Spice level or allergy notes (e.g. medium spice)">
+    <input id="orderName" class="checkout-input" type="text" placeholder="Name">
+    <input id="orderNotes" class="checkout-input" type="text" placeholder="Notes (allergies or special requests)">
+    <div class="spice-pills">
+      <button type="button" class="spice-btn" data-spice="Mild">Mild</button>
+      <button type="button" class="spice-btn active" data-spice="Medium">Medium</button>
+      <button type="button" class="spice-btn" data-spice="Hot">Hot</button>
+    </div>
+    <input id="orderSpice" class="checkout-input" type="text" value="Medium" placeholder="Spice level (or type your preference)">
     <div class="checkout-total-row"><span>Items Subtotal</span><span id="checkoutTotal">£0.00</span></div>
     <button id="finalWaSend" class="checkout-confirm" type="button">Send Order on WhatsApp →</button>
   </div>
@@ -376,9 +385,7 @@
     document.getElementById("cartCount").textContent = `${totalQty} item${totalQty > 1 ? "s" : ""}`;
     document.getElementById("cartTotal").textContent = `£${totalPrice.toFixed(2)}`;
     document.getElementById("checkoutTotal").textContent = `£${totalPrice.toFixed(2)}`;
-
-    const itemsBox = document.getElementById("checkoutItems");
-    itemsBox.innerHTML = entries.map(([name, v]) => `
+    document.getElementById("checkoutItems").innerHTML = entries.map(([name, v]) => `
       <div class="checkout-row">
         <span><strong>${v.qty}x</strong> ${name}</span>
         <span>£${(v.qty * v.price).toFixed(2)}</span>
@@ -409,22 +416,35 @@
     };
   });
 
+  document.querySelectorAll(".spice-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".spice-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("orderSpice").value = btn.dataset.spice;
+    };
+  });
+
   document.getElementById("finalWaSend").onclick = () => {
     const entries = Object.entries(cart);
+    if (!entries.length) return;
     const totalPrice = entries.reduce((s, [, v]) => s + v.qty * v.price, 0);
     const lines = entries.map(([k, v]) => `• ${v.qty}x ${k} (£${(v.qty * v.price).toFixed(2)})`).join("\n");
-    const name = document.getElementById("orderName").value.trim();
     const addr = document.getElementById("orderAddress").value.trim();
+    const name = document.getElementById("orderName").value.trim();
     const notes = document.getElementById("orderNotes").value.trim();
+    const spice = document.getElementById("orderSpice").value.trim();
 
     let msg = `Hi Jas! I'd like to place an order:\n\n${lines}\n\nItems Subtotal: £${totalPrice.toFixed(2)}\nOrder Type: ${orderMode}`;
     if (orderMode === "Local Delivery") {
-      msg += ` (+ £2 delivery fee )`;
-      msg += `\nDelivery Address (House No. & Postcode): ${addr || "Please confirm"}`;
+      msg += ` (£1–£2 delivery fee depends on traffic and location)`;
+      msg += `\nHouse No. & Address: ${addr || "Please confirm"}`;
     }
-    if (name) msg += `\nName: ${name}`;
-    if (notes) msg += `\nNotes: ${notes}`;
-    window.location.href = buildWhatsAppUrl(msg);
+    msg += `\nName: ${name || "-"}`;
+    msg += `\nNotes: ${notes || "None"}`;
+    msg += `\nSpice Level: ${spice || "Medium"}`;
+
+    document.getElementById("checkoutModal").style.display = "none";
+    window.location.assign(buildWhatsAppUrl(msg));
   };
 
   window.addEventListener("scroll", () => {
