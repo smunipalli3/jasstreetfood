@@ -264,7 +264,7 @@
       <span>Freshly made every order</span>
     </div>
   </footer>
-<!-- JAS'S STREET FOOD FULL ANIMATION & WHATSAPP CART -->
+<!-- JAS'S STREET FOOD ANIMATIONS, CHECKOUT MODAL & WHATSAPP CART -->
 <style>
   html { scroll-behavior: smooth; }
   .site-header { position: sticky; top: 0; z-index: 50; background: rgba(253, 248, 238, 0.92); backdrop-filter: blur(10px); transition: box-shadow 0.3s ease; }
@@ -285,22 +285,59 @@
   .qty-btn:hover { background: #1e5631; color: #fff; }
   .qty-pop { display: inline-block; min-width: 20px; text-align: center; font-weight: 700; font-size: 0.95rem; transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
   .qty-pop.bump { transform: scale(1.35); color: #1e5631; }
-  #cartBar { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); width: min(94%, 560px); background: #1e5631; color: #fff; padding: 0.9rem 1.2rem; border-radius: 16px; display: none; justify-content: space-between; align-items: center; gap: 0.8rem; z-index: 99999; box-shadow: 0 12px 28px rgba(30, 86, 49, 0.35); animation: barSlideUp 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+  #cartBar { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); width: min(94%, 560px); background: #1e5631; color: #fff; padding: 0.9rem 1.2rem; border-radius: 16px; display: none; justify-content: space-between; align-items: center; gap: 0.8rem; z-index: 99990; box-shadow: 0 12px 28px rgba(30, 86, 49, 0.35); animation: barSlideUp 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
   @keyframes barSlideUp { from { opacity: 0; transform: translate(-50%, 24px); } to { opacity: 1; transform: translate(-50%, 0); } }
-  #cartSend { background: #fdf8ee; color: #1e5631; padding: 0.6rem 1.1rem; border-radius: 999px; font-weight: 700; text-decoration: none; white-space: nowrap; font-size: 0.95rem; cursor: pointer; border: 0; animation: pulseGlow 2s infinite; }
+  #openCheckoutBtn { background: #fdf8ee; color: #1e5631; padding: 0.6rem 1.15rem; border-radius: 999px; font-weight: 700; white-space: nowrap; font-size: 0.95rem; cursor: pointer; border: 0; animation: pulseGlow 2s infinite; }
   @keyframes pulseGlow { 0% { box-shadow: 0 0 0 0 rgba(253, 248, 238, 0.6); } 70% { box-shadow: 0 0 0 8px rgba(253, 248, 238, 0); } 100% { box-shadow: 0 0 0 0 rgba(253, 248, 238, 0); } }
+  #checkoutModal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center; z-index: 99999; padding: 1rem; }
+  @media (min-width: 640px) { #checkoutModal { align-items: center; } }
+  .checkout-sheet { background: #fdf8ee; color: #1f241d; width: 100%; max-width: 480px; border-radius: 20px; padding: 1.4rem; box-shadow: 0 20px 45px rgba(0,0,0,0.3); max-height: 88vh; overflow-y: auto; }
+  .checkout-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2d8c3; padding-bottom: 0.75rem; margin-bottom: 1rem; }
+  .checkout-close { background: none; border: 1px solid #d4c8b0; border-radius: 50%; width: 32px; height: 32px; font-size: 18px; cursor: pointer; }
+  .checkout-row { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px dashed #e2d8c3; gap: 0.5rem; }
+  .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 1rem 0 0.6rem; }
+  .mode-btn { padding: 0.55rem; border-radius: 10px; border: 1px solid #1e5631; background: #fff; color: #1e5631; font-weight: 700; cursor: pointer; }
+  .mode-btn.active { background: #1e5631; color: #fff; }
+  .delivery-note { background: rgba(30, 86, 49, 0.08); border-left: 3px solid #1e5631; padding: 0.55rem 0.75rem; border-radius: 8px; font-size: 0.88rem; margin-bottom: 0.75rem; color: #1f241d; }
+  .checkout-input { width: 100%; padding: 0.65rem 0.8rem; border-radius: 10px; border: 1px solid #cbbda2; background: #fff; font-family: inherit; font-size: 0.95rem; margin-bottom: 0.75rem; box-sizing: border-box; }
+  .checkout-total-row { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 800; margin: 0.65rem 0 1rem; color: #1e5631; }
+  .checkout-confirm { width: 100%; background: #1e5631; color: #fff; border: 0; padding: 0.85rem; border-radius: 999px; font-size: 1rem; font-weight: 700; cursor: pointer; }
   .reveal-hidden { opacity: 0; transform: translateY(22px); }
   .reveal-visible { opacity: 1; transform: translateY(0); }
 </style>
 
 <div id="scrollProgress"></div>
+
 <div id="cartBar">
   <div><strong id="cartCount">0 items</strong> • <span id="cartTotal">£0.00</span></div>
-  <button id="cartSend" type="button">Message on WhatsApp to Order →</button>
+  <button id="openCheckoutBtn" type="button">View Cart &amp; Checkout →</button>
+</div>
+
+<div id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+  <div class="checkout-sheet">
+    <div class="checkout-head">
+      <h3 id="checkoutTitle" style="margin:0;">Your Order Summary</h3>
+      <button class="checkout-close" id="closeCheckoutBtn" type="button" aria-label="Close">×</button>
+    </div>
+    <div id="checkoutItems"></div>
+    <div class="mode-switch">
+      <button type="button" class="mode-btn active" data-mode="Collection">Collection (Free)</button>
+      <button type="button" class="mode-btn" data-mode="Local Delivery">Local Delivery</button>
+    </div>
+    <div id="deliveryNote" class="delivery-note" style="display:none;">
+      <strong>Delivery Fee:</strong> £1–£2 (depends on location &amp; traffic)
+    </div>
+    <input id="orderName" class="checkout-input" type="text" placeholder="Your name">
+    <input id="orderAddress" class="checkout-input" type="text" style="display:none;" placeholder="House number, street & postcode">
+    <input id="orderNotes" class="checkout-input" type="text" placeholder="Spice level or allergy notes (e.g. medium spice)">
+    <div class="checkout-total-row"><span>Items Subtotal</span><span id="checkoutTotal">£0.00</span></div>
+    <button id="finalWaSend" class="checkout-confirm" type="button">Send Order on WhatsApp →</button>
+  </div>
 </div>
 
 <script>
   const phone = "447884519154", cart = {};
+  let orderMode = "Collection";
 
   function buildWhatsAppUrl(text) {
     const host = ["api", "whatsapp", "com"].join(".");
@@ -331,8 +368,6 @@
     li.appendChild(box);
   });
 
-  let currentWaUrl = buildWhatsAppUrl("Hi Jas! I'd like to place an order.");
-
   function renderCart() {
     const entries = Object.entries(cart);
     const totalQty = entries.reduce((s, [, v]) => s + v.qty, 0);
@@ -340,16 +375,56 @@
     document.getElementById("cartBar").style.display = totalQty > 0 ? "flex" : "none";
     document.getElementById("cartCount").textContent = `${totalQty} item${totalQty > 1 ? "s" : ""}`;
     document.getElementById("cartTotal").textContent = `£${totalPrice.toFixed(2)}`;
-    const lines = entries.map(([k, v]) => `• ${v.qty}x ${k} (£${(v.qty * v.price).toFixed(2)})`).join("\n");
-    const msg = totalQty > 0
-      ? `Hi Jas! I'd like to place an order:\n${lines}\n\nTotal: £${totalPrice.toFixed(2)}\nCollection or Delivery:`
-      : `Hi Jas! I'd like to place an order.`;
-    currentWaUrl = buildWhatsAppUrl(msg);
-    document.querySelectorAll('a[href*="447884519154"]').forEach(a => a.href = currentWaUrl);
+    document.getElementById("checkoutTotal").textContent = `£${totalPrice.toFixed(2)}`;
+
+    const itemsBox = document.getElementById("checkoutItems");
+    itemsBox.innerHTML = entries.map(([name, v]) => `
+      <div class="checkout-row">
+        <span><strong>${v.qty}x</strong> ${name}</span>
+        <span>£${(v.qty * v.price).toFixed(2)}</span>
+      </div>
+    `).join("");
+    if (totalQty === 0) document.getElementById("checkoutModal").style.display = "none";
   }
 
-  document.getElementById("cartSend").onclick = () => {
-    window.location.href = currentWaUrl;
+  document.getElementById("openCheckoutBtn").onclick = () => {
+    renderCart();
+    document.getElementById("checkoutModal").style.display = "flex";
+  };
+  document.getElementById("closeCheckoutBtn").onclick = () => {
+    document.getElementById("checkoutModal").style.display = "none";
+  };
+  document.getElementById("checkoutModal").onclick = e => {
+    if (e.target.id === "checkoutModal") document.getElementById("checkoutModal").style.display = "none";
+  };
+
+  document.querySelectorAll(".mode-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      orderMode = btn.dataset.mode;
+      const isDelivery = orderMode === "Local Delivery";
+      document.getElementById("deliveryNote").style.display = isDelivery ? "block" : "none";
+      document.getElementById("orderAddress").style.display = isDelivery ? "block" : "none";
+    };
+  });
+
+  document.getElementById("finalWaSend").onclick = () => {
+    const entries = Object.entries(cart);
+    const totalPrice = entries.reduce((s, [, v]) => s + v.qty * v.price, 0);
+    const lines = entries.map(([k, v]) => `• ${v.qty}x ${k} (£${(v.qty * v.price).toFixed(2)})`).join("\n");
+    const name = document.getElementById("orderName").value.trim();
+    const addr = document.getElementById("orderAddress").value.trim();
+    const notes = document.getElementById("orderNotes").value.trim();
+
+    let msg = `Hi Jas! I'd like to place an order:\n\n${lines}\n\nItems Subtotal: £${totalPrice.toFixed(2)}\nOrder Type: ${orderMode}`;
+    if (orderMode === "Local Delivery") {
+      msg += ` (+ £1–£2 delivery fee depending on location & traffic)`;
+      msg += `\nDelivery Address (House No. & Postcode): ${addr || "Please confirm"}`;
+    }
+    if (name) msg += `\nName: ${name}`;
+    if (notes) msg += `\nNotes: ${notes}`;
+    window.location.href = buildWhatsAppUrl(msg);
   };
 
   window.addEventListener("scroll", () => {
