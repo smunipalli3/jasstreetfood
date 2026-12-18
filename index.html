@@ -264,39 +264,11 @@
       <span>Freshly made every order</span>
     </div>
   </footer>
-  <!-- JAS'S STREET FOOD INTERACTIVE UPGRADE -->
-<style>
-  .site-header { position: sticky; top: 0; z-index: 50; background: rgba(253, 248, 238, 0.92); backdrop-filter: blur(10px); transition: box-shadow 0.25s ease; }
-  .menu-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-bottom: 1.5rem; }
-  .tab-btn { padding: 0.5rem 1rem; border-radius: 999px; border: 1px solid #d4c8b0; background: #fff; cursor: pointer; font-weight: 600; transition: all 0.2s ease; }
-  .tab-btn:hover { border-color: #1e5631; }
-  .tab-btn.active { background: #1e5631; color: #fff; border-color: #1e5631; transform: translateY(-1px); }
-  .menu-card { transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.5s ease; }
-  .menu-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08); }
-  .menu-card img { transition: transform 0.35s ease; }
-  .menu-card img:hover { transform: scale(1.02); }
-  .reveal-hidden { opacity: 0; transform: translateY(18px); }
-  .reveal-visible { opacity: 1; transform: translateY(0); }
-  .qty-box { display: inline-flex; align-items: center; gap: 0.45rem; margin-left: 0.6rem; }
-  .qty-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #1e5631; background: #fff; color: #1e5631; font-weight: bold; cursor: pointer; line-height: 1; transition: background 0.15s ease, color 0.15s ease; }
-  .qty-btn:hover { background: #1e5631; color: #fff; }
-  .cart-bar { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); width: min(92%, 540px); background: #1e5631; color: #fff; padding: 0.9rem 1.2rem; border-radius: 16px; display: none; justify-content: space-between; align-items: center; z-index: 100; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25); }
-  .cart-bar.show { display: flex; animation: slideUp 0.25s ease; }
-  .cart-send { background: #fdf8ee; color: #1e5631; padding: 0.55rem 1rem; border-radius: 999px; font-weight: 700; text-decoration: none; white-space: nowrap; }
-  @keyframes slideUp { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
-</style>
-
-<div class="cart-bar" id="cartBar">
-  <div><strong id="cartCount">0 items</strong> • <span id="cartTotal">£0.00</span></div>
-  <a class="cart-send" id="cartSend" href="#" target="_blank" rel="noopener">Order on WhatsApp →</a>
-</div>
-
-<script>
+ <script>
   const phone = "447884519154", cart = {};
   const menuSection = document.querySelector("#menu .section-heading");
   const cards = [...document.querySelectorAll("#menu .menu-card")];
 
-  // 1. Category Filter Tabs
   const tabs = document.createElement("div");
   tabs.className = "menu-tabs";
   ["All", ...cards.map(c => c.querySelector("h3").textContent)].forEach((name, i) => {
@@ -312,7 +284,6 @@
   });
   menuSection.after(tabs);
 
-  // 2. Interactive + / - Quantity Buttons
   document.querySelectorAll(".menu-list li").forEach(li => {
     const priceEl = li.querySelector("strong");
     if (!priceEl) return;
@@ -333,7 +304,6 @@
     li.appendChild(box);
   });
 
-  // 3. Floating WhatsApp Checkout Bar
   function renderCart() {
     const entries = Object.entries(cart);
     const totalQty = entries.reduce((s, [, v]) => s + v.qty, 0);
@@ -342,11 +312,14 @@
     document.getElementById("cartCount").textContent = `${totalQty} item${totalQty > 1 ? "s" : ""}`;
     document.getElementById("cartTotal").textContent = `£${totalPrice.toFixed(2)}`;
     const lines = entries.map(([k, v]) => `• ${v.qty}x ${k} (£${(v.qty * v.price).toFixed(2)})`).join("\n");
-    const msg = `Hi Jas! I'd like to place an order:\n${lines}\n\nTotal: £${totalPrice.toFixed(2)}\nCollection or Delivery:`;
-    document.getElementById("cartSend").href = `https://wa.me{phone}?text=${encodeURIComponent(msg)}`;
+    const msg = totalQty > 0
+      ? `Hi Jas! I'd like to place an order:\n${lines}\n\nTotal: £${totalPrice.toFixed(2)}\nCollection or Delivery:`
+      : `Hi Jas! I'd like to place an order.`;
+    const waUrl = `https://wa.me{phone}?text=${encodeURIComponent(msg)}`;
+    document.getElementById("cartSend").href = waUrl;
+    document.querySelectorAll('a[href*="wa.me/447884519154?text=Hi%20Jas%21%20I%27d%20like%20to%20place"]').forEach(a => a.href = waUrl);
   }
 
-  // 4. Smooth Scroll-Reveal Animations
   const observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
