@@ -275,18 +275,19 @@
   .menu-card:hover { transform: translateY(-5px); box-shadow: 0 14px 28px rgba(0, 0, 0, 0.09); }
   .menu-card img { transition: transform 0.45s ease; }
   .menu-card img:hover { transform: scale(1.03); }
-  .menu-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.45rem 0.5rem; border-radius: 10px; transition: background 0.25s ease; }
+  .menu-list li { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.55rem 0.6rem; border-radius: 10px; transition: background 0.25s ease; }
   .menu-list li.selected-item { background: rgba(30, 86, 49, 0.08); }
-  .menu-list li > span:first-child { flex: 1 1 55%; }
-  .qty-box { display: inline-flex; align-items: center; gap: 0.4rem; margin-left: 0.4rem; flex-shrink: 0; }
-  .qty-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #1e5631; background: #fff; color: #1e5631; font-weight: bold; cursor: pointer; line-height: 1; padding: 0; font-size: 16px; transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease; }
+  .menu-list li > span:first-child { flex: 1 1 auto; min-width: 0; padding-right: 0.5rem; }
+  .menu-list li > strong { flex-shrink: 0; margin-right: 0.25rem; }
+  .qty-box { display: inline-flex; align-items: center; justify-content: space-between; min-width: 96px; gap: 0.55rem; flex-shrink: 0; background: #fdf8ee; padding: 3px 6px; border-radius: 999px; border: 1px solid #e2d8c3; }
+  .qty-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #1e5631; background: #fff; color: #1e5631; font-weight: bold; cursor: pointer; line-height: 1; padding: 0; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease; }
   .qty-btn:active { transform: scale(0.85); }
   .qty-btn:hover { background: #1e5631; color: #fff; }
-  .qty-pop { display: inline-block; min-width: 16px; text-align: center; font-weight: 700; transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
-  .qty-pop.bump { transform: scale(1.4); color: #1e5631; }
+  .qty-pop { display: inline-block; min-width: 20px; text-align: center; font-weight: 700; font-size: 0.95rem; transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .qty-pop.bump { transform: scale(1.35); color: #1e5631; }
   #cartBar { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); width: min(94%, 560px); background: #1e5631; color: #fff; padding: 0.9rem 1.2rem; border-radius: 16px; display: none; justify-content: space-between; align-items: center; gap: 0.8rem; z-index: 99999; box-shadow: 0 12px 28px rgba(30, 86, 49, 0.35); animation: barSlideUp 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
   @keyframes barSlideUp { from { opacity: 0; transform: translate(-50%, 24px); } to { opacity: 1; transform: translate(-50%, 0); } }
-  #cartSend { background: #fdf8ee; color: #1e5631; padding: 0.6rem 1.1rem; border-radius: 999px; font-weight: 700; text-decoration: none; white-space: nowrap; font-size: 0.95rem; animation: pulseGlow 2s infinite; }
+  #cartSend { background: #fdf8ee; color: #1e5631; padding: 0.6rem 1.1rem; border-radius: 999px; font-weight: 700; text-decoration: none; white-space: nowrap; font-size: 0.95rem; cursor: pointer; border: 0; animation: pulseGlow 2s infinite; }
   @keyframes pulseGlow { 0% { box-shadow: 0 0 0 0 rgba(253, 248, 238, 0.6); } 70% { box-shadow: 0 0 0 8px rgba(253, 248, 238, 0); } 100% { box-shadow: 0 0 0 0 rgba(253, 248, 238, 0); } }
   .reveal-hidden { opacity: 0; transform: translateY(22px); }
   .reveal-visible { opacity: 1; transform: translateY(0); }
@@ -295,11 +296,16 @@
 <div id="scrollProgress"></div>
 <div id="cartBar">
   <div><strong id="cartCount">0 items</strong> • <span id="cartTotal">£0.00</span></div>
-  <a id="cartSend" href="#">Message on WhatsApp to Order →</a>
+  <button id="cartSend" type="button">Message on WhatsApp to Order →</button>
 </div>
 
 <script>
   const phone = "447884519154", cart = {};
+
+  function buildWhatsAppUrl(text) {
+    const host = ["api", "whatsapp", "com"].join(".");
+    return "https:" + "//" + host + "/send?phone=" + phone + "&text=" + encodeURIComponent(text);
+  }
 
   document.querySelectorAll(".menu-list li").forEach(li => {
     const priceEl = li.querySelector("strong");
@@ -325,6 +331,8 @@
     li.appendChild(box);
   });
 
+  let currentWaUrl = buildWhatsAppUrl("Hi Jas! I'd like to place an order.");
+
   function renderCart() {
     const entries = Object.entries(cart);
     const totalQty = entries.reduce((s, [, v]) => s + v.qty, 0);
@@ -336,11 +344,13 @@
     const msg = totalQty > 0
       ? `Hi Jas! I'd like to place an order:\n${lines}\n\nTotal: £${totalPrice.toFixed(2)}\nCollection or Delivery:`
       : `Hi Jas! I'd like to place an order.`;
-    const params = new URLSearchParams({ phone: phone, text: msg });
-    const waUrl = ["https:", "", "whatsapp.com", "send"].join("/") + "?" + params.toString();
-    document.getElementById("cartSend").href = waUrl;
-    document.querySelectorAll('a[href*="447884519154"]').forEach(a => a.href = waUrl);
+    currentWaUrl = buildWhatsAppUrl(msg);
+    document.querySelectorAll('a[href*="447884519154"]').forEach(a => a.href = currentWaUrl);
   }
+
+  document.getElementById("cartSend").onclick = () => {
+    window.location.href = currentWaUrl;
+  };
 
   window.addEventListener("scroll", () => {
     const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
