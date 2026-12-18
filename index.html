@@ -264,28 +264,6 @@
       <span>Freshly made every order</span>
     </div>
   </footer>
-<!-- JAS'S STREET FOOD WHATSAPP CART -->
-<style>
-  .site-header { position: sticky; top: 0; z-index: 50; background: rgba(253, 248, 238, 0.92); backdrop-filter: blur(10px); }
-  .menu-card { transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.5s ease; }
-  .menu-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08); }
-  .menu-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
-  .menu-list li > span:first-child { flex: 1 1 55%; }
-  .qty-box { display: inline-flex; align-items: center; gap: 0.4rem; margin-left: 0.4rem; flex-shrink: 0; }
-  .qty-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #1e5631; background: #fff; color: #1e5631; font-weight: bold; cursor: pointer; line-height: 1; padding: 0; font-size: 16px; }
-  .qty-btn:hover { background: #1e5631; color: #fff; }
-  #cartBar { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); width: min(94%, 560px); background: #1e5631; color: #fff; padding: 0.9rem 1.2rem; border-radius: 16px; display: none; justify-content: space-between; align-items: center; gap: 0.8rem; z-index: 99999; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3); }
-  #cartBar.show { display: flex !important; }
-  #cartSend { background: #fdf8ee; color: #1e5631; padding: 0.6rem 1.1rem; border-radius: 999px; font-weight: 700; text-decoration: none; white-space: nowrap; font-size: 0.95rem; }
-  .reveal-hidden { opacity: 0; transform: translateY(18px); }
-  .reveal-visible { opacity: 1; transform: translateY(0); }
-</style>
-
-<div id="cartBar">
-  <div><strong id="cartCount">0 items</strong> • <span id="cartTotal">£0.00</span></div>
-  <a id="cartSend" href="https://wa.me">Message on WhatsApp to Order →</a>
-</div>
-
 <script>
   const phone = "447884519154", cart = {};
 
@@ -321,7 +299,10 @@
     const msg = totalQty > 0
       ? `Hi Jas! I'd like to place an order:\n${lines}\n\nTotal: £${totalPrice.toFixed(2)}\nCollection or Delivery:`
       : `Hi Jas! I'd like to place an order.`;
-    const waUrl = "https://whatsapp.com" + phone + "&text=" + encodeURIComponent(msg);
+
+    const params = new URLSearchParams({ phone: phone, text: msg });
+    const waUrl = ["https:", "", "whatsapp.com", "send"].join("/") + "?" + params.toString();
+
     document.getElementById("cartSend").href = waUrl;
     document.querySelectorAll('a[href*="447884519154"]').forEach(a => a.href = waUrl);
   }
