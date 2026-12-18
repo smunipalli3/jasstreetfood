@@ -264,7 +264,7 @@
       <span>Freshly made every order</span>
     </div>
   </footer>
-<!-- JAS'S STREET FOOD FINAL CHECKOUT & ANIMATIONS -->
+<!-- JAS'S STREET FOOD FINAL CHECKOUT, OPTION PILLS & ANIMATIONS -->
 <style>
   html { scroll-behavior: smooth; }
   .site-header { position: sticky; top: 0; z-index: 50; background: rgba(253, 248, 238, 0.92); backdrop-filter: blur(10px); transition: box-shadow 0.3s ease; }
@@ -279,6 +279,9 @@
   .menu-list li.selected-item { background: rgba(30, 86, 49, 0.08); }
   .menu-list li > span:first-child { flex: 1 1 auto; min-width: 0; padding-right: 0.5rem; }
   .menu-list li > strong { flex-shrink: 0; margin-right: 0.25rem; }
+  .variant-pills { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.35rem; }
+  .variant-btn { padding: 0.2rem 0.55rem; border-radius: 999px; border: 1px solid #cbbda2; background: #fff; color: #1f241d; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease; }
+  .variant-btn.active { background: #1e5631; color: #fff; border-color: #1e5631; }
   .qty-box { display: inline-flex; align-items: center; justify-content: space-between; min-width: 96px; gap: 0.55rem; flex-shrink: 0; background: #fdf8ee; padding: 3px 6px; border-radius: 999px; border: 1px solid #e2d8c3; }
   .qty-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #1e5631; background: #fff; color: #1e5631; font-weight: bold; cursor: pointer; line-height: 1; padding: 0; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease; }
   .qty-btn:active { transform: scale(0.85); }
@@ -338,7 +341,7 @@
       <button type="button" class="spice-btn active" data-spice="Medium">Medium</button>
       <button type="button" class="spice-btn" data-spice="Hot">Hot</button>
     </div>
-    <input id="orderSpice" class="checkout-input" type="text" value="Medium" placeholder="Spice level (or type your preference)">
+    <input id="orderSpice" class="checkout-input" type="text" value="Medium" placeholder="Spice level (choose above or type your own)">
     <div class="checkout-total-row"><span>Items Subtotal</span><span id="checkoutTotal">£0.00</span></div>
     <button id="finalWaSend" class="checkout-confirm" type="button">Send Order on WhatsApp →</button>
   </div>
@@ -353,23 +356,69 @@
     return "https:" + "//" + host + "/send?phone=" + phone + "&text=" + encodeURIComponent(text);
   }
 
+  function parseVariants(rawTitle) {
+    if (!rawTitle.includes("/")) return null;
+    const parts = rawTitle.split("/").map(s => s.trim()).filter(Boolean);
+    if (parts.length < 2) return null;
+    const firstWords = parts[0].split(" ");
+    const lastWords = parts[parts.length - 1].split(" ");
+    const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+    if (firstWords.length > 1 && lastWords.length === 1) {
+      const prefix = firstWords.slice(0, -1).join(" ");
+      return [parts[0], ...parts.slice(1).map(p => `${prefix} ${p}`)].map(cap);
+    }
+    if (firstWords.length === 1 && lastWords.length > 1) {
+      const suffix = lastWords.slice(1).join(" ");
+      return [...parts.slice(0, -1).map(p => `${p} ${suffix}`), parts[parts.length - 1]].map(cap);
+    }
+    return parts.map(cap);
+  }
+
   document.querySelectorAll(".menu-list li").forEach(li => {
     const priceEl = li.querySelector("strong");
     if (!priceEl) return;
-    const item = li.querySelector("span").innerText.trim();
+    const titleSpan = li.querySelector("span");
+    const rawName = titleSpan.innerText.trim();
     const price = parseFloat(priceEl.textContent.replace("£", ""));
+    const variants = parseVariants(rawName);
+    let selectedVariant = variants ? variants[0] : rawName;
+
+    if (variants) {
+      const pillWrap = document.createElement("div");
+      pillWrap.className = "variant-pills";
+      variants.forEach((v, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "variant-btn" + (idx === 0 ? " active" : "");
+        b.textContent = v;
+        b.onclick = () => {
+          pillWrap.querySelectorAll(".variant-btn").forEach(btn => btn.classList.remove("active"));
+          b.classList.add("active");
+          selectedVariant = v;
+          countEl.textContent = cart[selectedVariant]?.qty || 0;
+        };
+        pillWrap.appendChild(b);
+      });
+      titleSpan.appendChild(pillWrap);
+    }
+
     const box = document.createElement("span");
     box.className = "qty-box";
     box.innerHTML = '<button class="qty-btn" type="button">-</button><span class="qty-pop">0</span><button class="qty-btn" type="button">+</button>';
     const [minus, countEl, plus] = box.children;
+
     const update = delta => {
-      cart[item] = { price, qty: Math.max(0, (cart[item]?.qty || 0) + delta) };
-      if (!cart[item].qty) delete cart[item];
-      const q = cart[item]?.qty || 0;
+      const key = selectedVariant;
+      cart[key] = { price, qty: Math.max(0, (cart[key]?.qty || 0) + delta) };
+      if (!cart[key].qty) delete cart[key];
+      const q = cart[key]?.qty || 0;
       countEl.textContent = q;
       countEl.classList.add("bump");
       setTimeout(() => countEl.classList.remove("bump"), 200);
-      li.classList.toggle("selected-item", q > 0);
+      const rowActive = variants
+        ? variants.some(v => (cart[v]?.qty || 0) > 0)
+        : q > 0;
+      li.classList.toggle("selected-item", rowActive);
       renderCart();
     };
     minus.onclick = () => update(-1);
@@ -437,7 +486,7 @@
     let msg = `Hi Jas! I'd like to place an order:\n\n${lines}\n\nItems Subtotal: £${totalPrice.toFixed(2)}\nOrder Type: ${orderMode}`;
     if (orderMode === "Local Delivery") {
       msg += ` (£1–£2 delivery fee depends on traffic and location)`;
-      msg += `\nHouse No. & Address: ${addr || "Please confirm"}`;
+      msg += `\nDelivery Address (House No. & Postcode): ${addr || "Please confirm"}`;
     }
     msg += `\nName: ${name || "-"}`;
     msg += `\nNotes: ${notes || "None"}`;
