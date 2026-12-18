@@ -325,7 +325,7 @@
       <button type="button" class="mode-btn" data-mode="Local Delivery">Local Delivery</button>
     </div>
     <div id="deliveryNote" class="delivery-note" style="display:none;">
-      <strong>Delivery Fee:</strong> £1–£2 (depends on location &amp; traffic)
+      <strong>Delivery Fee:</strong> £2
     </div>
     <input id="orderName" class="checkout-input" type="text" placeholder="Your name">
     <input id="orderAddress" class="checkout-input" type="text" style="display:none;" placeholder="House number, street & postcode">
@@ -419,7 +419,7 @@
 
     let msg = `Hi Jas! I'd like to place an order:\n\n${lines}\n\nItems Subtotal: £${totalPrice.toFixed(2)}\nOrder Type: ${orderMode}`;
     if (orderMode === "Local Delivery") {
-      msg += ` (+ £1–£2 delivery fee depends on location & traffic)`;
+      msg += ` (+ £2 delivery fee )`;
       msg += `\nDelivery Address (House No. & Postcode): ${addr || "Please confirm"}`;
     }
     if (name) msg += `\nName: ${name}`;
