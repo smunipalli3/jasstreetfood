@@ -256,32 +256,38 @@
       <div class="section-heading">
         <p class="eyebrow flourished"><svg aria-hidden="true"><use href="#motif-leaf"/></svg> Word of mouth <svg aria-hidden="true"><use href="#motif-leaf"/></svg></p>
         <h2 id="reviews-title">What Our Customers Say</h2>
-        <p>Real feedback from regulars ordering fresh from Jas's kitchen.</p>
+        <p>Feedback from customers ordering fresh from Jas's kitchen.</p>
       </div>
 
-      <div class="menu-grid" style="margin-bottom: 2.5rem;">
-        <article class="menu-card">
+      <div id="reviewsGrid" class="menu-grid" style="margin-bottom: 1.5rem;">
+        <article class="menu-card review-item">
           <p style="color: #d97706; font-size: 1.15rem; margin: 0 0 0.5rem;">★★★★★</p>
           <p>"Best Gongura Chicken and Ghee Karam Idly around! Tastes genuinely homemade and arrived piping hot."</p>
           <p style="margin-top: 0.75rem; font-weight: 700; color: #1e5631;">— Karthik R.</p>
         </article>
 
-        <article class="menu-card">
+        <article class="menu-card review-item">
           <p style="color: #d97706; font-size: 1.15rem; margin: 0 0 0.5rem;">★★★★★</p>
           <p>"The shift lunch boxes are a lifesaver for night shifts. Proper home-style Andhra flavours without feeling heavy."</p>
           <p style="margin-top: 0.75rem; font-weight: 700; color: #1e5631;">— Sneha M.</p>
         </article>
 
-        <article class="menu-card">
+        <article class="menu-card review-item">
           <p style="color: #d97706; font-size: 1.15rem; margin: 0 0 0.5rem;">★★★★★</p>
           <p>"Ordered Chicken Mandi and Mirchi Bajji for the weekend—super fresh and generous portions."</p>
           <p style="margin-top: 0.75rem; font-weight: 700; color: #1e5631;">— Rahul P.</p>
         </article>
       </div>
 
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <button id="loadMoreReviewsBtn" type="button" class="button button-cream" style="display: none; border: 1px solid #cbbda2;">
+          Show More Reviews
+        </button>
+      </div>
+
       <div class="menu-card" style="max-width: 560px; margin: 0 auto;">
         <h3 style="margin-top: 0;">Leave a Review</h3>
-        <form name="customer-reviews" method="POST" data-netlify="true">
+        <form id="reviewForm" name="customer-reviews" method="POST" data-netlify="true">
           <input type="hidden" name="form-name" value="customer-reviews">
           <input class="checkout-input" type="text" name="reviewer-name" placeholder="Your Name" required>
           <select class="checkout-input" name="rating" required>
@@ -339,8 +345,8 @@
   @keyframes barSlideUp { from { opacity: 0; transform: translate(-50%, 24px); } to { opacity: 1; transform: translate(-50%, 0); } }
   #openCheckoutBtn { background: #fdf8ee; color: #1e5631; padding: 0.6rem 1.15rem; border-radius: 999px; font-weight: 700; white-space: nowrap; font-size: 0.95rem; cursor: pointer; border: 0; animation: pulseGlow 2s infinite; }
   @keyframes pulseGlow { 0% { box-shadow: 0 0 0 0 rgba(253, 248, 238, 0.6); } 70% { box-shadow: 0 0 0 8px rgba(253, 248, 238, 0); } 100% { box-shadow: 0 0 0 0 rgba(253, 248, 238, 0); } }
-  #checkoutModal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center; z-index: 99999; padding: 1rem; }
-  @media (min-width: 640px) { #checkoutModal { align-items: center; } }
+  #checkoutModal, #orderThankYouModal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center; z-index: 99999; padding: 1rem; }
+  @media (min-width: 640px) { #checkoutModal, #orderThankYouModal { align-items: center; } }
   .checkout-sheet { background: #fdf8ee; color: #1f241d; width: 100%; max-width: 480px; border-radius: 20px; padding: 1.4rem; box-shadow: 0 20px 45px rgba(0,0,0,0.3); max-height: 88vh; overflow-y: auto; }
   .checkout-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2d8c3; padding-bottom: 0.75rem; margin-bottom: 1rem; }
   .checkout-close { background: none; border: 1px solid #d4c8b0; border-radius: 50%; width: 32px; height: 32px; font-size: 18px; cursor: pointer; }
@@ -418,9 +424,23 @@
   </div>
 </div>
 
+<!-- ORDER CONFIRMATION POPUP -->
+<div id="orderThankYouModal" role="dialog" aria-modal="true" aria-labelledby="thankYouTitle">
+  <div class="checkout-sheet" style="text-align: center; padding: 2rem 1.5rem;">
+    <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(30, 86, 49, 0.12); color: #1e5631; display: inline-flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 0.75rem;">
+      ✓
+    </div>
+    <h3 id="thankYouTitle" style="margin: 0 0 0.5rem; color: #1e5631; font-size: 1.4rem;">Thank you for your order!</h3>
+    <p style="margin: 0 0 0.75rem; font-size: 1.05rem; font-weight: 600;">We will be with you shortly — our chef is busy making your delicious food fresh to order.</p>
+    <p style="margin: 0 0 1.25rem; font-size: 0.9rem; opacity: 0.85;">Opening WhatsApp so you can send your order details directly to Jas's kitchen...</p>
+    <button id="openWaNowBtn" class="checkout-confirm" type="button">Open WhatsApp Now →</button>
+  </div>
+</div>
+
 <script>
   const phone = "447884519154", cart = {};
   let orderMode = "Collection";
+  let pendingWhatsAppUrl = "";
 
   function buildWhatsAppUrl(text) {
     const host = ["api", "whatsapp", "com"].join(".");
@@ -563,9 +583,36 @@
     msg += `\nNotes: ${notes || "None"}`;
     msg += `\nSpice Level: ${spice || "Medium"}`;
 
+    pendingWhatsAppUrl = buildWhatsAppUrl(msg);
     document.getElementById("checkoutModal").style.display = "none";
-    window.location.assign(buildWhatsAppUrl(msg));
+    document.getElementById("orderThankYouModal").style.display = "flex";
+
+    setTimeout(() => {
+      if (pendingWhatsAppUrl) window.location.assign(pendingWhatsAppUrl);
+    }, 1800);
   };
+
+  document.getElementById("openWaNowBtn").onclick = () => {
+    if (pendingWhatsAppUrl) window.location.assign(pendingWhatsAppUrl);
+  };
+
+  document.getElementById("orderThankYouModal").onclick = e => {
+    if (e.target.id === "orderThankYouModal") document.getElementById("orderThankYouModal").style.display = "none";
+  };
+
+  // Pagination for reviews once you add more than 6 into #reviewsGrid
+  const reviewItems = Array.from(document.querySelectorAll("#reviewsGrid .review-item"));
+  const loadMoreBtn = document.getElementById("loadMoreReviewsBtn");
+  let visibleReviews = 6;
+  if (reviewItems.length > visibleReviews) {
+    reviewItems.slice(visibleReviews).forEach(el => el.style.display = "none");
+    loadMoreBtn.style.display = "inline-flex";
+    loadMoreBtn.onclick = () => {
+      visibleReviews += 6;
+      reviewItems.slice(0, visibleReviews).forEach(el => el.style.display = "");
+      if (visibleReviews >= reviewItems.length) loadMoreBtn.style.display = "none";
+    };
+  }
 
   window.addEventListener("scroll", () => {
     const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
