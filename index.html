@@ -506,10 +506,10 @@
   document.getElementById("checkoutPayOnlineBtn").onclick = async () => {
     if (!Object.keys(cart).length) return;
     if (stripePaymentLink === "YOUR_STRIPE_PAYMENT_LINK_HERE") {
-      alert("Please paste your Stripe Payment Link into index.html first (line 331).");
+      alert("Please paste your Stripe Payment Link into index.html first.");
       return;
     }
-    const { msg, totalPrice } = buildOrderMessage("Paying Online (Apple Pay / Google Pay / Card)");
+    const { msg } = buildOrderMessage("Paying Online (Apple Pay / Google Pay / Card)");
     try { await navigator.clipboard.writeText(msg); } catch (e) {}
     window.open(stripePaymentLink, "_blank");
     triggerOrderConfirmation(buildWhatsAppUrl(msg));
@@ -723,4 +723,31 @@
   function renderCart() {
     const entries = Object.entries(cart);
     const totalQty = entries.reduce((s, [, v]) => s + v.qty, 0);
-    const totalPrice = entries.reduce((s, [, v]) => s + v.qty * v.
+    const totalPrice = entries.reduce((s, [, v]) => s + v.qty * v.price, 0);
+    document.getElementById("cartBar").style.display = totalQty > 0 ? "flex" : "none";
+    document.getElementById("cartCount").textContent = `${totalQty} item${totalQty > 1 ? "s" : ""}`;
+    document.getElementById("cartTotal").textContent = `£${totalPrice.toFixed(2)}`;
+    document.getElementById("checkoutTotal").textContent = `£${totalPrice.toFixed(2)}`;
+    document.getElementById("checkoutItems").innerHTML = entries.map(([name, v]) => `
+      <div class="checkout-row">
+        <span><strong>${v.qty}x</strong> ${name}</span>
+        <span>£${(v.qty * v.price).toFixed(2)}</span>
+      </div>
+    `).join("");
+    if (totalQty === 0) document.getElementById("checkoutModal").style.display = "none";
+  }
+
+  document.getElementById("openCheckoutBtn").onclick = () => {
+    renderCart();
+    document.getElementById("checkoutModal").style.display = "flex";
+  };
+  document.getElementById("closeCheckoutBtn").onclick = () => {
+    document.getElementById("checkoutModal").style.display = "none";
+  };
+  document.getElementById("checkoutModal").onclick = e => {
+    if (e.target.id === "checkoutModal") document.getElementById("checkoutModal").style.display = "none";
+  };
+
+  document.querySelectorAll(".mode-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".mode-btn").forEach(b => b
