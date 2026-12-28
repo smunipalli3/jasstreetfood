@@ -52,6 +52,9 @@
     <symbol id="icon-heart" viewBox="0 0 24 24">
       <path d="M12 20S3 15.6 3 9.4A4.6 4.6 0 0 1 12 8a4.6 4.6 0 0 1 9 1.4C21 15.6 12 20 12 20Z"/>
     </symbol>
+    <symbol id="icon-card" viewBox="0 0 24 24">
+      <rect x="2" y="5" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 10h20" stroke="currentColor" stroke-width="2"/>
+    </symbol>
     <symbol id="icon-whatsapp" viewBox="0 0 24 24">
       <path d="M20.5 3.5A11.8 11.8 0 0 0 12 0a11.9 11.9 0 0 0-10.3 17.8L0 24l6.3-1.7A11.9 11.9 0 0 0 12 23.8h.1A11.9 11.9 0 0 0 24 11.9c0-3.2-1.2-6.2-3.5-8.4ZM12.1 21.8H12c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.7-.2-.4a9.9 9.9 0 1 1 8.4 4.7Zm5.4-7.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.2-.7.1l-.9 1.1c-.1.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.5.3-.5a.6.6 0 0 0 0-.5l-.9-2c-.2-.5-.4-.5-.6-.5h-.6c-.2 0-.5.1-.8.4-.2.3-1 1-1 2.5 0 1.4 1.1 2.8 1.2 3 .2.2 2.1 3.2 5.1 4.4.7.3 1.2.5 1.7.6.7.2 1.3.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.2-.6-.4Z"/>
     </symbol>
@@ -307,11 +310,18 @@
       <svg class="footer-leaves" aria-hidden="true"><use href="#motif-leaf"/></svg>
       <p class="eyebrow flourished"><svg aria-hidden="true"><use href="#motif-leaf"/></svg> Order &amp; contact <svg aria-hidden="true"><use href="#motif-leaf"/></svg></p>
       <h2 id="order-title">Ready to order?</h2>
-      <p>Tell us what you'd like on WhatsApp. Please allow <strong>30 minutes</strong> for us to cook your order fresh.</p>
-      <a class="button button-cream" href="https://wa.me.">
-        <svg class="icon icon-filled" aria-hidden="true"><use href="#icon-whatsapp"/></svg> Message Us to Order
-        <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg>
-      </a>
+      <p>Tell us what you'd like on WhatsApp. Once confirmed, pay easily online via Apple Pay, Google Pay, or Card. Please allow <strong>30 minutes</strong> for us to cook your order fresh.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; justify-content: center; align-items: center; margin-top: 0.5rem;">
+        <a class="button button-cream" href="https://wa.me.">
+          <svg class="icon icon-filled" aria-hidden="true"><use href="#icon-whatsapp"/></svg> Message Us to Order
+          <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg>
+        </a>
+        <!-- PASTE YOUR STRIPE PAYMENT LINK IN href BELOW -->
+        <a id="payOnlineBtn" class="button" href="YOUR_STRIPE_PAYMENT_LINK_HERE" target="_blank" rel="noopener" style="background: #111; color: #fff; border: 1px solid rgba(255,255,255,0.2);">
+          <svg class="icon" aria-hidden="true"><use href="#icon-card"/></svg> Pay Online (Apple Pay / Google Pay / Card)
+          <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg>
+        </a>
+      </div>
       <p class="thanks"><svg class="icon" aria-hidden="true"><use href="#icon-heart"/></svg> Thank you for your support!</p>
     </div>
     <div class="shell footer-bottom">
@@ -441,6 +451,13 @@
   const phone = "447884519154", cart = {};
   let orderMode = "Collection";
   let pendingWhatsAppUrl = "";
+
+  document.getElementById("payOnlineBtn").onclick = e => {
+    if (e.currentTarget.getAttribute("href") === "YOUR_STRIPE_PAYMENT_LINK_HERE") {
+      e.preventDefault();
+      alert("Please paste your Stripe Payment Link into the 'Pay Online' button in index.html first.");
+    }
+  };
 
   function buildWhatsAppUrl(text) {
     const host = ["api", "whatsapp", "com"].join(".");
