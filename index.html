@@ -760,4 +760,38 @@
     };
   });
 
-  const
+    const reviewItems = Array.from(document.querySelectorAll("#reviewsGrid .review-item"));
+  const loadMoreBtn = document.getElementById("loadMoreReviewsBtn");
+  let visibleReviews = 6;
+  if (reviewItems.length > visibleReviews) {
+    reviewItems.slice(visibleReviews).forEach(el => el.style.display = "none");
+    loadMoreBtn.style.display = "inline-flex";
+    loadMoreBtn.onclick = () => {
+      visibleReviews += 6;
+      reviewItems.slice(0, visibleReviews).forEach(el => el.style.display = "");
+      if (visibleReviews >= reviewItems.length) loadMoreBtn.style.display = "none";
+    };
+  }
+
+  window.addEventListener("scroll", () => {
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    if (maxScroll > 0) document.getElementById("scrollProgress").style.width = ((window.scrollY / maxScroll) * 100) + "%";
+  });
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("reveal-visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll(".menu-card, .shift-banner, .special-batch").forEach(el => {
+    el.classList.add("reveal-hidden");
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
+
