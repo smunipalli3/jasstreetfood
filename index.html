@@ -81,7 +81,7 @@
         <a href="#reviews">Reviews</a>
         <a href="#order">How to Order</a>
       </nav>
-      <a class="button button-green header-order" href="https://wa.me.">
+      <a class="button button-green header-order wa-direct" data-msg="Hi Jas! I'd like to place an order." href="#order">
         <svg class="icon icon-filled" aria-hidden="true"><use href="#icon-whatsapp"/></svg> Order now
       </a>
     </div>
@@ -224,7 +224,7 @@
             <li><svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg> Protein meals available</li>
             <li><svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg> Authentic home-style food</li>
           </ul>
-          <a class="text-link" href="https://wa.me.">Ask about lunch boxes <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+          <a class="text-link wa-direct" data-msg="Hi Jas! I'd like to ask about your shift lunch boxes." href="#order">Ask about lunch boxes <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
         </div>
         <img class="shift-photo" src="/assets/shift-lunch-boxes.webp" width="780" height="728" loading="lazy" alt="Stainless-steel lunch boxes filled with rice, flatbread and curries">
       </div>
@@ -247,7 +247,7 @@
             <figcaption style="margin-top: 0.45rem; font-size: 0.9rem; font-weight: 600;">Homemade Chekkalu</figcaption>
           </figure>
         </div>
-        <a class="button button-green" href="https://wa.me.">Pre-Order on WhatsApp <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+        <a class="button button-green wa-direct" data-msg="Hi Jas! I'd like to pre-order from your special batch (Poornam Boorelu, Chakralu &amp; Chekkalu)." href="#order">Pre-Order on WhatsApp <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
       </div>
     </section>
 
@@ -299,7 +299,7 @@
         </form>
       </div>
 
-      <!-- STAFF DELIVERY & 30-MIN REVIEW TRACKER (Open https://qd.je) -->
+      <!-- STAFF DELIVERY & 30-MIN REVIEW TRACKER -->
       <div id="staffTrackerBox" class="menu-card" style="display:none; max-width: 600px; margin: 2.5rem auto 0; border: 2px solid #1e5631;">
         <h3 style="margin-top: 0; color: #1e5631;">📋 Jas's Kitchen: Delivery &amp; 30-Min Review Tracker</h3>
         <p style="font-size: 0.9rem; margin-top: 0;">1. Add the customer's order when received.<br>2. Tap <strong>Mark as Delivered</strong> when dropped off.<br>3. After <strong>30 minutes</strong>, tap the WhatsApp button to send their direct review link.</p>
@@ -321,7 +321,7 @@
       <p class="eyebrow flourished"><svg aria-hidden="true"><use href="#motif-leaf"/></svg> Order &amp; contact <svg aria-hidden="true"><use href="#motif-leaf"/></svg></p>
       <h2 id="order-title">Ready to order?</h2>
       <p>Tell us what you'd like on WhatsApp. Please allow <strong>30 minutes</strong> for us to cook your order fresh.</p>
-      <a class="button button-cream" href="https://wa.me.">
+      <a class="button button-cream wa-direct" data-msg="Hi Jas! I'd like to place an order." href="#order">
         <svg class="icon icon-filled" aria-hidden="true"><use href="#icon-whatsapp"/></svg> Message Us to Order
         <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg>
       </a>
@@ -459,38 +459,44 @@
 </div>
 
 <script>
-  const phone = "447884519154", cart = {};
-  // PASTE YOUR STRIPE PAYMENT LINK BELOW
+  const phone = "447884519154";
+  const cart = {};
   const stripePaymentLink = "YOUR_STRIPE_PAYMENT_LINK_HERE";
   let orderMode = "Collection";
   let pendingWhatsAppUrl = "";
 
-  function buildWhatsAppUrl(text, targetPhone = phone) {
+  function buildWhatsAppUrl(text, targetPhone) {
+    const dest = targetPhone || phone;
     const host = ["api", "whatsapp", "com"].join(".");
-    return "https:" + "//" + host + "/send?phone=" + targetPhone + "&text=" + encodeURIComponent(text);
+    return "https://" + host + "/send?phone=" + dest + "&text=" + encodeURIComponent(text);
   }
 
-  function buildOrderMessage(paymentMethodLabel = "Pay on Collection/Delivery") {
+  document.querySelectorAll(".wa-direct").forEach(link => {
+    const msg = link.getAttribute("data-msg") || "Hi Jas! I'd like to place an order.";
+    link.href = buildWhatsAppUrl(msg, phone);
+  });
+
+  function buildOrderMessage(paymentMethodLabel) {
     const entries = Object.entries(cart);
     const totalPrice = entries.reduce((s, [, v]) => s + v.qty * v.price, 0);
-    const lines = entries.map(([k, v]) => `• ${v.qty}x ${k} (£${(v.qty * v.price).toFixed(2)})`).join("\n");
+    const lines = entries.map(([k, v]) => "• " + v.qty + "x " + k + " (£" + (v.qty * v.price).toFixed(2) + ")").join("\n");
     const addr = document.getElementById("orderAddress").value.trim();
     const name = document.getElementById("orderName").value.trim();
     const custPhone = document.getElementById("orderCustPhone").value.trim();
     const notes = document.getElementById("orderNotes").value.trim();
     const spice = document.getElementById("orderSpice").value.trim();
 
-    let msg = `Hi Jas! I'd like to place an order:\n\n${lines}\n\nItems Subtotal: £${totalPrice.toFixed(2)}\nOrder Type: ${orderMode}`;
+    let msg = "Hi Jas! I'd like to place an order:\n\n" + lines + "\n\nItems Subtotal: £" + totalPrice.toFixed(2) + "\nOrder Type: " + orderMode;
     if (orderMode === "Local Delivery") {
-      msg += ` (£1–£2 delivery fee depends on traffic and location)`;
-      msg += `\nDelivery Address (House No. & Postcode): ${addr || "Please confirm"}`;
+      msg += " (£1–£2 delivery fee depends on traffic and location)";
+      msg += "\nDelivery Address (House No. & Postcode): " + (addr || "Please confirm");
     }
-    msg += `\nName: ${name || "-"}`;
-    msg += `\nCustomer WhatsApp: ${custPhone || "-"}`;
-    msg += `\nNotes: ${notes || "None"}`;
-    msg += `\nSpice Level: ${spice || "Medium"}`;
-    msg += `\nPayment: ${paymentMethodLabel}`;
-    return { msg, totalPrice, name, custPhone };
+    msg += "\nName: " + (name || "-");
+    msg += "\nCustomer WhatsApp: " + (custPhone || "-");
+    msg += "\nNotes: " + (notes || "None");
+    msg += "\nSpice Level: " + (spice || "Medium");
+    msg += "\nPayment: " + paymentMethodLabel;
+    return { msg, totalPrice };
   }
 
   function triggerOrderConfirmation(waUrl) {
@@ -502,7 +508,6 @@
     }, 1800);
   }
 
-  // PAY ONLINE BUTTON INSIDE CHECKOUT MODAL
   document.getElementById("checkoutPayOnlineBtn").onclick = async () => {
     if (!Object.keys(cart).length) return;
     if (stripePaymentLink === "YOUR_STRIPE_PAYMENT_LINK_HERE") {
@@ -515,7 +520,6 @@
     triggerOrderConfirmation(buildWhatsAppUrl(msg));
   };
 
-  // ORDER ON WHATSAPP BUTTON INSIDE CHECKOUT MODAL
   document.getElementById("finalWaSend").onclick = () => {
     if (!Object.keys(cart).length) return;
     const { msg } = buildOrderMessage("Pay on Collection/Delivery");
@@ -527,27 +531,29 @@
   };
 
   document.getElementById("orderThankYouModal").onclick = e => {
-    if (e.target.id === "orderThankYouModal") document.getElementById("orderThankYouModal").style.display = "none";
+    if (e.target.id === "orderThankYouModal") {
+      document.getElementById("orderThankYouModal").style.display = "none";
+    }
   };
 
-  // REVIEW FORM (Sends directly to WhatsApp so it works on GitHub Pages)
   document.getElementById("reviewForm").onsubmit = e => {
     e.preventDefault();
     const rName = document.getElementById("reviewerName").value.trim();
     const rStars = document.getElementById("reviewRating").value;
     const rText = document.getElementById("reviewText").value.trim();
-    const reviewMsg = `Hi Jas! Here is my review for Jas's Street Food:\n\nRating: ${rStars}\nName: ${rName}\nReview: "${rText}"`;
+    const reviewMsg = "Hi Jas! Here is my review for Jas's Street Food:\n\nRating: " + rStars + "\nName: " + rName + "\nReview: \"" + rText + "\"";
     window.location.assign(buildWhatsAppUrl(reviewMsg));
   };
 
-  // STAFF DELIVERY & 30-MIN REVIEW TRACKER (Open https://qd.je)
   function getStaffOrders() {
     try { return JSON.parse(localStorage.getItem("jas_staff_orders") || "[]"); } catch (e) { return []; }
   }
+
   function saveStaffOrders(list) {
     localStorage.setItem("jas_staff_orders", JSON.stringify(list));
     renderStaffOrders();
   }
+
   function renderStaffOrders() {
     const container = document.getElementById("staffOrdersList");
     if (!container) return;
@@ -562,31 +568,20 @@
       let actionHtml = "";
       if (!o.deliveredAt) {
         statusHtml = '<span style="color:#d97706; font-weight:700;">🍳 Cooking / Out for delivery</span>';
-        actionHtml = `<button type="button" onclick="markOrderDelivered(${idx})" class="button button-green" style="padding:0.4rem 0.85rem; font-size:0.85rem;">✓ Mark as Delivered</button>`;
+        actionHtml = '<button type="button" onclick="markOrderDelivered(' + idx + ')" class="button button-green" style="padding:0.4rem 0.85rem; font-size:0.85rem;">✓ Mark as Delivered</button>';
       } else {
         const elapsed = Date.now() - o.deliveredAt;
         const remaining = Math.max(0, thirtyMins - elapsed);
         if (remaining > 0) {
           const minsLeft = Math.ceil(remaining / 60000);
-          statusHtml = `<span style="color:#1e5631; font-weight:700;">✓ Delivered • Review prompt ready in ${minsLeft} min</span>`;
-          actionHtml = `<button type="button" onclick="sendReviewLinkNow(${idx})" class="button button-cream" style="padding:0.4rem 0.85rem; font-size:0.85rem; border:1px solid #cbbda2;">Send Now →</button>`;
+          statusHtml = '<span style="color:#1e5631; font-weight:700;">✓ Delivered • Review prompt ready in ' + minsLeft + ' min</span>';
+          actionHtml = '<button type="button" onclick="sendReviewLinkNow(' + idx + ')" class="button button-cream" style="padding:0.4rem 0.85rem; font-size:0.85rem; border:1px solid #cbbda2;">Send Now →</button>';
         } else {
           statusHtml = '<span style="color:#b91c1c; font-weight:800;">🔔 30 mins passed! Ready to send review link</span>';
-          actionHtml = `<button type="button" onclick="sendReviewLinkNow(${idx})" class="button button-green" style="padding:0.45rem 0.9rem; font-size:0.85rem;">📲 Send Review Link on WhatsApp →</button>`;
+          actionHtml = '<button type="button" onclick="sendReviewLinkNow(' + idx + ')" class="button button-green" style="padding:0.45rem 0.9rem; font-size:0.85rem;">📲 Send Review Link on WhatsApp →</button>';
         }
       }
-      return `
-        <div class="staff-order-card">
-          <div>
-            <strong>${o.name}</strong> (${o.phone})<br>
-            <small>${statusHtml}</small>
-          </div>
-          <div style="display:flex; gap:0.4rem; align-items:center;">
-            ${actionHtml}
-            <button type="button" onclick="removeStaffOrder(${idx})" title="Remove" style="background:none; border:1px solid #ccc; border-radius:50%; width:26px; height:26px; cursor:pointer;">×</button>
-          </div>
-        </div>
-      `;
+      return '<div class="staff-order-card"><div><strong>' + o.name + '</strong> (' + o.phone + ')<br><small>' + statusHtml + '</small></div><div style="display:flex; gap:0.4rem; align-items:center;">' + actionHtml + '<button type="button" onclick="removeStaffOrder(' + idx + ')" title="Remove" style="background:none; border:1px solid #ccc; border-radius:50%; width:26px; height:26px; cursor:pointer;">×</button></div></div>';
     }).join("");
   }
 
@@ -602,7 +597,7 @@
       renderStaffOrders();
       if ("Notification" in window && Notification.permission === "granted") {
         new Notification("Jas's Street Food: Send Review Link 📲", {
-          body: `30 minutes since ${orders[idx].name}'s order was delivered! Tap to send their review link.`
+          body: "30 minutes since " + orders[idx].name + "'s order was delivered! Tap to send their review link."
         });
       }
     }, 30 * 60 * 1000);
@@ -614,7 +609,7 @@
     if (!o) return;
     let cleanPhone = o.phone.replace(/\D/g, "");
     if (cleanPhone.startsWith("0")) cleanPhone = "44" + cleanPhone.slice(1);
-    const reviewReqMsg = `Thank you for ordering from Jas's Street Food! Please help us by giving a quick review here: https://qd.je`;
+    const reviewReqMsg = "Thank you for ordering from Jas's Street Food! Please help us by giving a quick review here: https://qd.je";
     window.open(buildWhatsAppUrl(reviewReqMsg, cleanPhone), "_blank");
   };
 
@@ -659,11 +654,11 @@
     const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
     if (firstWords.length > 1 && lastWords.length === 1) {
       const prefix = firstWords.slice(0, -1).join(" ");
-      return [parts[0], ...parts.slice(1).map(p => `${prefix} ${p}`)].map(cap);
+      return [parts[0], ...parts.slice(1).map(p => prefix + " " + p)].map(cap);
     }
     if (firstWords.length === 1 && lastWords.length > 1) {
       const suffix = lastWords.slice(1).join(" ");
-      return [...parts.slice(0, -1).map(p => `${p} ${suffix}`), parts[parts.length - 1]].map(cap);
+      return [...parts.slice(0, -1).map(p => p + " " + suffix), parts[parts.length - 1]].map(cap);
     }
     return parts.map(cap);
   }
@@ -689,7 +684,7 @@
           pillWrap.querySelectorAll(".variant-btn").forEach(btn => btn.classList.remove("active"));
           b.classList.add("active");
           selectedVariant = v;
-          countEl.textContent = cart[selectedVariant]?.qty || 0;
+          countEl.textContent = cart[selectedVariant] ? cart[selectedVariant].qty : 0;
         };
         pillWrap.appendChild(b);
       });
@@ -703,15 +698,14 @@
 
     const update = delta => {
       const key = selectedVariant;
-      cart[key] = { price, qty: Math.max(0, (cart[key]?.qty || 0) + delta) };
+      const currentQty = cart[key] ? cart[key].qty : 0;
+      cart[key] = { price, qty: Math.max(0, currentQty + delta) };
       if (!cart[key].qty) delete cart[key];
-      const q = cart[key]?.qty || 0;
+      const q = cart[key] ? cart[key].qty : 0;
       countEl.textContent = q;
       countEl.classList.add("bump");
       setTimeout(() => countEl.classList.remove("bump"), 200);
-      const rowActive = variants
-        ? variants.some(v => (cart[v]?.qty || 0) > 0)
-        : q > 0;
+      const rowActive = variants ? variants.some(v => (cart[v] ? cart[v].qty : 0) > 0) : q > 0;
       li.classList.toggle("selected-item", rowActive);
       renderCart();
     };
@@ -725,15 +719,10 @@
     const totalQty = entries.reduce((s, [, v]) => s + v.qty, 0);
     const totalPrice = entries.reduce((s, [, v]) => s + v.qty * v.price, 0);
     document.getElementById("cartBar").style.display = totalQty > 0 ? "flex" : "none";
-    document.getElementById("cartCount").textContent = `${totalQty} item${totalQty > 1 ? "s" : ""}`;
-    document.getElementById("cartTotal").textContent = `£${totalPrice.toFixed(2)}`;
-    document.getElementById("checkoutTotal").textContent = `£${totalPrice.toFixed(2)}`;
-    document.getElementById("checkoutItems").innerHTML = entries.map(([name, v]) => `
-      <div class="checkout-row">
-        <span><strong>${v.qty}x</strong> ${name}</span>
-        <span>£${(v.qty * v.price).toFixed(2)}</span>
-      </div>
-    `).join("");
+    document.getElementById("cartCount").textContent = totalQty + " item" + (totalQty > 1 ? "s" : "");
+    document.getElementById("cartTotal").textContent = "£" + totalPrice.toFixed(2);
+    document.getElementById("checkoutTotal").textContent = "£" + totalPrice.toFixed(2);
+    document.getElementById("checkoutItems").innerHTML = entries.map(([name, v]) => '<div class="checkout-row"><span><strong>' + v.qty + 'x</strong> ' + name + '</span><span>£' + (v.qty * v.price).toFixed(2) + '</span></div>').join("");
     if (totalQty === 0) document.getElementById("checkoutModal").style.display = "none";
   }
 
@@ -741,13 +730,34 @@
     renderCart();
     document.getElementById("checkoutModal").style.display = "flex";
   };
+
   document.getElementById("closeCheckoutBtn").onclick = () => {
     document.getElementById("checkoutModal").style.display = "none";
   };
+
   document.getElementById("checkoutModal").onclick = e => {
-    if (e.target.id === "checkoutModal") document.getElementById("checkoutModal").style.display = "none";
+    if (e.target.id === "checkoutModal") {
+      document.getElementById("checkoutModal").style.display = "none";
+    }
   };
 
   document.querySelectorAll(".mode-btn").forEach(btn => {
     btn.onclick = () => {
-      document.querySelectorAll(".mode-btn").forEach(b => b
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      orderMode = btn.dataset.mode;
+      const isDelivery = orderMode === "Local Delivery";
+      document.getElementById("deliveryNote").style.display = isDelivery ? "block" : "none";
+      document.getElementById("orderAddress").style.display = isDelivery ? "block" : "none";
+    };
+  });
+
+  document.querySelectorAll(".spice-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".spice-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("orderSpice").value = btn.dataset.spice;
+    };
+  });
+
+  const
